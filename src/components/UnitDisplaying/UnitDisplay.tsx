@@ -23,21 +23,28 @@ export function UnitDisplay({ unitId, color, style, className, onClick, showLeft
   const unitMap = useUnitStore(s => s.unitMap)
   const unit = unitMap[unitId]
 
-  const echelonIconEndings = useEchelonStore(s => s.intToIconPathEndings)
-  const echelonSymbols = useEchelonStore(s => s.intToSymbol)
+  const { intToIconPathEndings: echelonPathEnd, intToTaskForceIconPathEndings: tfPathEnd } = useEchelonStore()
   
   if (!unit) {
     console.error(`No unit with id = ` + unitId)
     return <>{`No unit with id = ` + unitId}</>
   }
   
-  const echelonLevel = unit.echelonLevel  
-  const echelonIcon = echelonIconEndings[echelonLevel]
-  const echelonElement = echelonIcon ? 
-    <img src={process.env.PUBLIC_URL + "/icons/" + echelonIcon} className="absolute bottom-0 dark:invert"
-    alt={echelonSymbols[echelonLevel]} key="echelon"
-    /> : 
-    null
+  const echelonIcon = echelonPathEnd[unit.echelonLevel]
+  const tfIcon = tfPathEnd[unit.echelonLevel]
+
+  const echelonElements = <> 
+    {echelonIcon ? 
+      <img src={process.env.PUBLIC_URL + "/icons/" + echelonIcon} className="absolute bottom-0 dark:invert"
+      alt="" key="Echelon"
+      /> : 
+    null}
+    {tfIcon ? 
+      <img src={process.env.PUBLIC_URL + "/icons/" + tfIcon} className="absolute bottom-0 dark:invert"
+      alt="" key="Task-Force symbol"
+      /> : 
+    null}
+  </>
 
   return (
     <div className="relative text-unit">
@@ -53,7 +60,7 @@ export function UnitDisplay({ unitId, color, style, className, onClick, showLeft
         {unit.layers.map((src, index) => (
           makeLayer(index, src, color as `#${string}`)
         ))}
-        {echelonElement}
+        {echelonElements}
 
         <UnitDisplayTexts name={unit.name} desc={unit.desc} designationPack={dp} rightOffset={(stack ?? 1) - 1 } 
         showLeft={showLeftText} showRight={showRightText} overrideDisplayTextSetting={overrideDisplayTextSetting}/>

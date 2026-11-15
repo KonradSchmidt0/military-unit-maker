@@ -4,6 +4,7 @@ import { SelectionSignature } from "../../../hooks/useUnitInteractionsStore"
 import { useUnitStore } from "../../../hooks/useUnitStore"
 import { ChildEntry, OrgUnit } from "../../../logic/Units/logic"
 import { GetChildsColor } from "../../../logic/Units/unitColorManaging"
+import { RemoveChildButton } from "../../Editors/EditorElements/RemoveChildButton"
 import { UnitClickableIdSwap } from "../../UnitDisplaying/UnitClickable/UnitClickableIdSwap"
 import { UnitDisplay } from "../../UnitDisplaying/UnitDisplay"
 import { UnitHoverable } from "../../UnitDisplaying/UnitHoverable"
@@ -81,7 +82,7 @@ export default function AdvanceChildEdittingTable(p:props) {
       <td className="ace-tb">
         <div className="py-3 px-8">
           <UnitClickableIdSwap 
-            parentSignature={p.parentSignature} childSignature={entry.id} 
+            parentSignature={p.parentSignature} childSignature={childSignature} 
             whoSelectOnSelectClick={childSignature}
           >
             <UnitHoverable signature={childSignature}>
@@ -93,7 +94,7 @@ export default function AdvanceChildEdittingTable(p:props) {
       {allPhases.map((_, phaseIndex) => phase2Td(phaseIndex, entry.id))}
       <td className="ace-tb">
         <div className="py-3 px-2">
-          <button className="btn-emoji">❌</button>
+          <RemoveChildButton parentSignature={p.parentSignature} childSignature={childSignature}/>
         </div>
       </td>
     </>)

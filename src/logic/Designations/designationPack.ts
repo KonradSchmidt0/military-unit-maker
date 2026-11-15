@@ -1,6 +1,6 @@
-import { StaffText } from "../../hooks/useStaffTextStore";
+import { IsStaffTextCoordEqual, Path2StaffTextCoord, StaffText, StaffTextCoord } from "../../hooks/useStaffTextStore";
 import { UnitMap } from "../../hooks/useUnitStore";
-import { FlatIndex2InsideIndex, GetChildIdFromPath, GetFlatIds } from "../Units/childGetting";
+import { FlatIndex2InsideEntry, GetChildIdFromPath, GetFlatIds } from "../Units/childGetting";
 import { ChildEntry, InsideIndex2ComplexName, OrgUnit } from "../Units/logic";
 
 export interface DesignationPack {
@@ -13,8 +13,10 @@ export function getDesignationPack(
   path: number[], rootId: string, unitMap: UnitMap, staffNames: StaffText[], 
   staffComments: StaffText[], phase: number
 ) : DesignationPack {
-  const comment = staffComments.find(e => e.path.toString() === path.toString())?.comment
-  const staffName = staffNames.find(e => e.path.toString() === path.toString())?.comment
+  const stCoord: StaffTextCoord = Path2StaffTextCoord(path, rootId, unitMap, phase)
+
+  const comment = staffComments.find(e => IsStaffTextCoordEqual(e.coord, stCoord))?.comment
+  const staffName = staffNames.find(e => IsStaffTextCoordEqual(e.coord, stCoord))?.comment
 
   const textsFromParent = getTextsInParent(path, rootId, unitMap, phase)
   
@@ -29,7 +31,7 @@ export function getTextsInParent(
   const parentId = GetChildIdFromPath(rootId, path.slice(0, -1), unitMap, phase)
   if (!parentId) return undefined
   
-  const aaa = FlatIndex2InsideIndex(path, rootId, unitMap, phase)
+  const aaa = FlatIndex2InsideEntry(path, rootId, unitMap, phase)
   if (!aaa) return undefined
   
   const parent = unitMap[parentId] as OrgUnit
@@ -46,7 +48,7 @@ export function SetTextsInParent(
   setFunc: (prev: Omit<InsideIndex2ComplexName, 'index'> | undefined) => Omit<InsideIndex2ComplexName, 'index'>,
   unitMap: UnitMap, phase: number,
 ): OrgUnit {
-  const childInsideEntry = FlatIndex2InsideIndex(childPath, rootId, unitMap, phase, true)
+  const childInsideEntry = FlatIndex2InsideEntry(childPath, rootId, unitMap, phase)
   if (!childInsideEntry)
     return parent
   const { childId, insideIndex } = childInsideEntry

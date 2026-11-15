@@ -1,40 +1,38 @@
 import { create } from "zustand";
-
-type EchelonSymbolMap = {
-  [level: number]: string;
-};
+import { persist } from "zustand/middleware"
 
 interface EchelonStore {
-  intToSymbol: EchelonSymbolMap;
-  setSymbols: (entries: [level: number, symbol: string][]) => void;
+  intToSymbol: string[];
+  intToIconPathEndings: (string | undefined)[];
+  intToTaskForceIconPathEndings: (string | undefined)[];
+  mode: "NATO" | "Delta";
 
-  intToIconPathEndings: string[];
-  setIcons: (entries: [level: number, newIconPathEnding: string][]) => void;
-
-  reset: () => void;
+  setMode: (mode: "NATO" | "Delta") => void;
 }
 
   
-const defaultSymbols: EchelonSymbolMap = {
-  0: "ø",            
-  1: "o",            // Squad
-  2: "oo",           // Section
-  3: "ooo",          // Platoon
-  4: "I",            // Company
-  5: "II",            // Battalion
-  6: "III",         
-  7: "X",         
-  8: "XX",       
-  9: "XXX",
-  10: "XXXX", // Army
-  11: "XXXXX", // Army Group / Front
-  12: "XXXXXX", // Combatant Command / Front Group
-  13: "++",
-  14: "oooo",
-  15: "", // For when user wants to have unspecify
-};
+const natoSymbols: (string)[] = [
+  "", // For when user wants to have something lower then team
+  "ø",            
+  "o",            // Squad
+  "oo",           // Section
+  "ooo",          // Platoon
+  "I",            // Company
+  "II",            // Battalion
+  "III",         
+  "X",         
+  "XX",       
+  "XXX",
+  "XXXX", // Army
+  "XXXXX", // Army Group / Front
+  "XXXXXX", // Combatant Command / Front Group
+  "++",
+  "oooo",
+  "", // For when user wants to have unspecify
+];
 
-const defaultIcons: string[] = [
+const natoIcons: (string | undefined)[] = [
+  undefined,
   "e-e.svg",
   "e-o.svg",
   "e-oo.svg",
@@ -50,31 +48,115 @@ const defaultIcons: string[] = [
   "e-XXXXXX.svg",
   "e-++.svg",
   "e-oooo.svg",
+  undefined
 ]
 
+const natoTF: (string | undefined)[] = [
+  undefined,
+  "f-tf-size-0.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-1.svg",
+  "f-tf-size-2.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-1.svg",
+  "f-tf-size-2.svg",
+  "f-tf-size-3.svg",
+  undefined,            // Army group
+  undefined,
+  "f-tf-size-2.svg",
+  "f-tf-size-3.svg",
+  undefined
+]
 
-export const useEchelonStore = create<EchelonStore>((set) => ({
-  intToSymbol: { ...defaultSymbols },
-  intToIconPathEndings: defaultIcons,
+const deltaSymbols: (string)[] = [
+  "", // For when user wants to have something lower then team
+  "ø",            
+  "o",            // Squad
+  "oo",           // Section
+  "ooo",          // Platoon
+  "I",            // Company
+  "II",            // Battalion
+  "III",         
+  "X",         
+  "XX",       
+  "XXX",
+  "Δ", // Army
+  "ΔΔ", // Army Group / Front
+  "ΔΔΔ", // Combatant Command / Front Group
+  "++",
+  "oooo",
+  "", // For when user wants to have unspecify
+];
 
-  setSymbols: (entries) =>
-    set((state) => {
-      const updated = { ...state.intToSymbol };
-      for (const [level, symbol] of entries) {
-        updated[level] = symbol;
-      }
-      return { intToSymbol: updated };
+const deltaIcons: (string | undefined)[] = [
+  undefined,
+  "e-e.svg",
+  "e-o.svg",
+  "e-oo.svg",
+  "e-ooo.svg",
+  "e-I.svg",
+  "e-II.svg",
+  "e-III.svg",
+  "e-X.svg",
+  "e-XX.svg",
+  "e-XXX.svg",
+  "e-D.svg",
+  "e-DD.svg",
+  "e-DDD.svg",
+  "e-++.svg",
+  "e-oooo.svg",
+  undefined
+]
+
+const deltaTF: (string | undefined)[] = [
+  undefined,
+  "f-tf-size-0.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-1.svg",
+  "f-tf-size-2.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-1.svg",
+  "f-tf-size-2.svg",
+  "f-tf-size-0.svg",
+  "f-tf-size-1.svg",
+  "f-tf-size-3.svg",
+  "f-tf-size-2.svg",
+  "f-tf-size-3.svg",
+  undefined
+]
+
+export const useEchelonStore = create<EchelonStore>()( 
+  persist( 
+    (set) => ({
+      intToSymbol: natoSymbols,
+      intToIconPathEndings: natoIcons,
+      intToTaskForceIconPathEndings: natoTF,
+      mode: "NATO",
+
+      setMode(mode) {
+        if (mode === "Delta") {
+          set({
+            intToSymbol: deltaSymbols,
+            intToIconPathEndings: deltaIcons,
+            intToTaskForceIconPathEndings: deltaTF,
+            mode: "Delta",
+          })
+        } else {
+          set({
+            intToSymbol: natoSymbols,
+            intToIconPathEndings: natoIcons,
+            intToTaskForceIconPathEndings: natoTF,
+            mode: "NATO",
+          })
+        }
+      },
     }),
-
-  setIcons: (entries) =>
-    set((state) => {
-      const updated = [...state.intToIconPathEndings];
-      for (const [level, newIcon] of entries) {
-        updated[level] = newIcon;
-      }
-      return { intToIconPathEndings: updated };
-    }),
-
-  reset: () => set({ intToSymbol: { ...defaultSymbols }, intToIconPathEndings: { ...defaultIcons } }),
-})
+    { name: "echelon-option-store" }
+  ) 
 );

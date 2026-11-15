@@ -53,7 +53,7 @@ export function ChildRow(p: ChildRowProps) {
   const key = p.parentSignature.toString() + p.childSignature.toString()
 
   return (
-    <div className="editor-segment-row" key={key}>
+    <div className="editor-segment-row mt-1" key={key}>
       <button className="btn-emoji !p-0" onClick={() => handleMove("top")}
         onMouseEnter={() => callSimpleI("Moves shown unit to the top of children list")} onMouseLeave={callOff}
         >⬆️</button>

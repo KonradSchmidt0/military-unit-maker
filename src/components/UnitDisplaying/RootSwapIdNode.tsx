@@ -29,9 +29,14 @@ export function RootSwapIdNode(p: props) {
     return null
   }
 
-  return <UnitClickableIdSwapRoot>
-    <UnitHoverable signature={p.unitSignature} >
-      <UnitDisplay unitId={unitId} color={GetTrueColor(p.unitSignature, trueRootId, unitMap, colorMap, phase)}/>
-    </UnitHoverable> 
-  </UnitClickableIdSwapRoot>
+  return <div className="mt-2"> 
+    <UnitClickableIdSwapRoot>
+      <UnitHoverable signature={p.unitSignature} >
+        <UnitDisplay 
+          unitId={unitId} 
+          color={GetTrueColor(p.unitSignature, trueRootId, unitMap, colorMap, phase)}
+        />
+      </UnitHoverable> 
+    </UnitClickableIdSwapRoot> 
+  </div>
 }

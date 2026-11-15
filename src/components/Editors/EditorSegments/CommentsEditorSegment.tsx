@@ -1,4 +1,4 @@
-import { useStaffTextStore } from "../../../hooks/useStaffTextStore";
+import { IsStaffTextCoordEqual, Path2StaffTextCoord, StaffTextCoord, useStaffTextStore } from "../../../hooks/useStaffTextStore";
 import { processSelect, useUnitInteractionStore } from "../../../hooks/useUnitInteractionsStore";
 import { useUnitStore } from "../../../hooks/useUnitStore";
 import { CommentsFromParentEditorSegment } from "./CommentsFromParentEditorSegment";
@@ -11,33 +11,57 @@ interface CommentsEditorSegmentProps {
 }
 
 export function CommentsEditorSegment(p: CommentsEditorSegmentProps) {
-  const { setStaffComment, removeStaffComment, getStaffComment } = useStaffTextStore(s => s)
-  const { setStaffName, removeStaffName, getStaffName } = useStaffTextStore(s => s)
+  const { staffComments, setStaffComment, removeStaffComment } = useStaffTextStore(s => s)
+  const { staffNames, setStaffName, removeStaffName } = useStaffTextStore(s => s)
   const { unitMap, trueRootId, setInnerTexts } = useUnitStore(s => s)
   const selectSignature = useUnitInteractionStore(s => s.selectSignature)
   const { currentPhase: phase } = usePhaseStore()
 
   const unitId = processSelect(selectSignature, unitMap, trueRootId, phase) as string
   const unit = unitMap[unitId]
+
+  const stCoord = Array.isArray(selectSignature) ? Path2StaffTextCoord(selectSignature, trueRootId, unitMap, phase) : undefined
   
-  function handleStaffComment(path: number[], comment: string) {
+  function handleStaffComment(coord: StaffTextCoord, comment: string) {
     if (comment === "") {
-      removeStaffComment(path)
+      removeStaffComment(coord)
       return
     }
-    setStaffComment(path, comment)
+    setStaffComment(coord, comment)
   }
 
-  function handleStaffName(path: number[], name: string) {
+  function handleStaffName(coord: StaffTextCoord, name: string) {
     if (name === "") {
-      removeStaffName(path)
+      removeStaffName(coord)
       return
     }
-    setStaffName(path, name)
+    setStaffName(coord, name)
   }
 
   function handleInnerTexts(unitId: string, shortName: string | undefined, desc: string | undefined) {
     setInnerTexts(unitId, shortName, desc)
+  }
+
+  const StaffTextsSegment = () => {
+    if (!stCoord) 
+      return null
+
+    return (<>
+      <LabledInput
+        label="SN:"
+        id="StaffNameInputId"
+        value={staffNames.find(e => IsStaffTextCoordEqual(e.coord, stCoord))?.comment ?? ""}
+        onChange={(e) => handleStaffName(stCoord, e.target.value)}
+        hover="Staff Name, meaning the name given to this instance of the unit"
+      />
+      <LargeTextInput
+        label="SC:"
+        id="StaffCommentInputId"
+        value={staffComments.find(e => IsStaffTextCoordEqual(e.coord, stCoord))?.comment ?? ""}
+        onChange={(e) => handleStaffComment(stCoord, e.target.value)}
+        hover="Staff Comment, meaning the description given to this instance of the unit"
+      />
+  </>)
   }
   
 
@@ -60,23 +84,6 @@ export function CommentsEditorSegment(p: CommentsEditorSegmentProps) {
       hover="Description given to this type of unit"
     />
     <CommentsFromParentEditorSegment></CommentsFromParentEditorSegment>
-    {Array.isArray(selectSignature) && 
-      <>
-        <LabledInput
-          label="SN:"
-          id="StaffNameInputId"
-          value={getStaffName(selectSignature)}
-          onChange={(e) => handleStaffName(selectSignature, e.target.value)}
-          hover="Staff Name, meaning the name given to this instance of the unit"
-        />
-        <LargeTextInput
-          label="SC:"
-          id="StaffCommentInputId"
-          value={getStaffComment(selectSignature)}
-          onChange={(e) => handleStaffComment(selectSignature, e.target.value)}
-          hover="Staff Comment, meaning the description given to this instance of the unit"
-        />
-      </>
-    }
+    {StaffTextsSegment()}
   </div>
 }

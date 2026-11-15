@@ -57,8 +57,8 @@ export function GetChildIdFromPath(rootId: string, path: number[], unitMap: Unit
   return GetChildIdFromPath(nextId, np, unitMap, phase)
 }
 
-export function FlatIndex2InsideIndex
-  (path: number[], rootId: string, unitMap: UnitMap, phase: number, aaa?: boolean) : 
+export function FlatIndex2InsideEntry
+  (path: number[], rootId: string, unitMap: UnitMap, phase: number) : 
   {childId: string, insideIndex: number} | undefined 
 {
   const childId = GetChildIdFromPath(rootId, path, unitMap, phase)

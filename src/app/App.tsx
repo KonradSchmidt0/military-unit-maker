@@ -1,4 +1,4 @@
-import TreeView from '../components/UnitDisplaying/TreeView';
+import TreeView from '../components/UnitDisplaying/UnitTree/TreeView';
 import { useUnitStore } from '../hooks/useUnitStore';
 import { usePaletStore } from '../hooks/usePaletStore';
 import { useShortcutStore } from '../hooks/shortcutStore';

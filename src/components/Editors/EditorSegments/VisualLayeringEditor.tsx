@@ -60,7 +60,7 @@ export function VisualLayeringEditor() {
         <h2 className="font-bold text-lg">Visual Layers</h2>
         <button onClick={(e) => setDropdown_onChosen((n:string) => addLayer(n), {top: e.clientY + 10, left: e.clientX})} className="btn-emoji !pr-2.5" onMouseEnter={() => { callSimpleI("Adds new visual layer") }} onMouseLeave={callOff}>➕🗃️</button>
       </div>
-      <div className="flex flex-row gap-2 mb-2 relative">
+      <div className="flex flex-row gap-2 mb-2 mt-3 relative">
         <UnitDisplay 
           unitId={unitId} 
           color={GetTrueColor(unitSignature, trueRootId, unitMap, colorMap, phase)}

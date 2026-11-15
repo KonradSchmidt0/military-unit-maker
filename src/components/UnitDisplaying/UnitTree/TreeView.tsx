@@ -1,13 +1,13 @@
-import TreeNode from "./TreeNode";
-import { UnitMap, useUnitStore } from "../../hooks/useUnitStore";
-import { useGlobalStore } from "../../hooks/useGlobalStore";
-import { DesignationPack, getMergedDPFromChildren } from "../../logic/Designations/designationPack";
-import { FoldingMap, getPathAsString, useForceFoldingStore } from "../../hooks/useForceFoldingStore";
-import { useStaffTextStore } from "../../hooks/useStaffTextStore";
-import TreeLineRefPoint from "./UnitTree/TreeLineRefPoint";
-import { GetChildIdFromPath, getComplexChildList } from "../../logic/Units/childGetting";
-import { usePhaseStore } from "../../hooks/usePhaseStore";
-import { OrgUnit } from "../../logic/Units/logic";
+import TreeNode from "../TreeNode";
+import { UnitMap, useUnitStore } from "../../../hooks/useUnitStore";
+import { useGlobalStore } from "../../../hooks/useGlobalStore";
+import { DesignationPack, getMergedDPFromChildren } from "../../../logic/Designations/designationPack";
+import { FoldingMap, getPathAsString, useForceFoldingStore } from "../../../hooks/useForceFoldingStore";
+import { useStaffTextStore } from "../../../hooks/useStaffTextStore";
+import TreeLineRefPoint from "./TreeLineRefPoint";
+import { GetChildIdFromPath, getComplexChildList } from "../../../logic/Units/childGetting";
+import { usePhaseStore } from "../../../hooks/usePhaseStore";
+import { OrgUnit } from "../../../logic/Units/logic";
 
 interface TreeViewProps {
   path: number[];
@@ -41,8 +41,8 @@ function TreeView(p : TreeViewProps) {
   }
 
   const treeLineHeight = 12
-  const bottomPadding = 16
-  const topPadding = 6
+  const bottomPadding = 20
+  const topPadding = 3
   
   const UNIT_WIDHT = 54
   const treeLineLenght = 8
