@@ -19,6 +19,7 @@ export function createRawUnitWithFractionOfEquipment(parent: Unit, parentEq: Equ
     echelonLevel: parent.echelonLevel - 1,
     layers: [...parent.layers], // shallow copy
     equipment: scaledEquipment,
+    phase2TFSymbol: {}
   };
 
   return inherited;

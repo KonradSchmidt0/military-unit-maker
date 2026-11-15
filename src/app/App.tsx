@@ -23,6 +23,7 @@ import { DialogBox } from '../components/Overlays/DialogBox';
 import ShortcutBox from '../components/Overlays/ShortcutBox';
 import ColorPalletDropdown from '../components/Overlays/MouseDropdowns/Implementations/ColorPalletDropdown';
 import AdvanceChildEditor from '../components/Overlays/AdvanceChildEditor/AdvanceChildEditor';
+import { TaskForceIndicatorEditor } from '../components/Overlays/TaskForceIndicatorEditor';
 
 const ini = GenerateInitialUnits()
 
@@ -70,6 +71,7 @@ function App() {
       <UnitDropdown/>
       <ColorPalletDropdown/>
       <AdvanceChildEditor/>
+      <TaskForceIndicatorEditor/>
 
       {/* Left */}
       <TransformWrapper minScale={0.1}>

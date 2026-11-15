@@ -28,6 +28,7 @@ export interface RawUnit {
   smartColor: SmartColor;
   echelonLevel: number;
   layers: string[];
+  phase2TFSymbol: Record<number, boolean>
 
   equipment: EquipmentTable;
 
@@ -40,6 +41,7 @@ export interface OrgUnit {
   smartColor: SmartColor;
   echelonLevel: number;
   layers: string[];
+  phase2TFSymbol: Record<number, boolean>
 
   children: ChildEntry[]
   childrenMods: ChildMod[]
@@ -71,6 +73,7 @@ export function createNewRawUnit({
     smartColor,
     echelonLevel,
     equipment: eq,
+    phase2TFSymbol: {}
   };
 }
 
@@ -96,6 +99,7 @@ export function createNewOrgUnit({
     echelonLevel,
     children: children,
     childrenMods: [],
+    phase2TFSymbol: {}
   };
 }
 

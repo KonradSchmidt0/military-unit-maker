@@ -10,6 +10,7 @@ import { OrgUnit } from "../../../logic/Units/logic";
 import { RootSwapIdNode } from "../../UnitDisplaying/RootSwapIdNode";
 import { UnitColorOptions } from "../EditorElements/UnitColors/UnitColorOptions";
 import { usePhaseStore } from "../../../hooks/usePhaseStore";
+import { TaskForceEditorButton } from "../EditorElements/TaskForceEditorButton";
 
 export default function CommonUnitEditorSegment() {
   const { unitMap, trueRootId, updateUnit } = useUnitStore(s => s)
@@ -71,6 +72,7 @@ export default function CommonUnitEditorSegment() {
           hover={"Changes the echelon (size indicator on top) of selected unit"}
         />
         <UnitColorOptions/>
+        <TaskForceEditorButton unitSignature={selectSignature} unit={selected}/>
       </div>
     </div>
     <VisualLayeringEditor/>

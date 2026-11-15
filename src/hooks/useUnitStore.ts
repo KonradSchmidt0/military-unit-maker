@@ -213,6 +213,7 @@ export const useUnitStore = create<UnitStore>()(
         layers: [...parent.layers],
         children: [{id: babyId, count: childCount, entryUuid: crypto.randomUUID()}],
         childrenMods: [],
+        phase2TFSymbol: parent.phase2TFSymbol
       };
       set((state) => ({
         unitMap: {

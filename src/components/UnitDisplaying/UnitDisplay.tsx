@@ -5,6 +5,7 @@ import { DesignationPack } from "../../logic/Designations/designationPack";
 import { UnitStackShadow } from "./UnitStackShadow";
 import { UnitDisplayTexts } from "./UnitDisplayTexts";
 import { useUnitStore } from "../../hooks/useUnitStore";
+import { usePhaseStore } from "../../hooks/usePhaseStore";
 
 interface UnitDisplayProps {
   unitId: string;
@@ -21,6 +22,7 @@ interface UnitDisplayProps {
 
 export function UnitDisplay({ unitId, color, style, className, onClick, showLeftText = true, showRightText = true, designationPack: dp, stack, overrideDisplayTextSetting = false }: UnitDisplayProps) {
   const unitMap = useUnitStore(s => s.unitMap)
+  const { currentPhase } = usePhaseStore()
   const unit = unitMap[unitId]
 
   const { intToIconPathEndings: echelonPathEnd, intToTaskForceIconPathEndings: tfPathEnd } = useEchelonStore()
@@ -31,7 +33,7 @@ export function UnitDisplay({ unitId, color, style, className, onClick, showLeft
   }
   
   const echelonIcon = echelonPathEnd[unit.echelonLevel]
-  const tfIcon = tfPathEnd[unit.echelonLevel]
+  const tfIcon = unit.phase2TFSymbol[currentPhase] ? tfPathEnd[unit.echelonLevel] : undefined
 
   const echelonElements = <> 
     {echelonIcon ? 
