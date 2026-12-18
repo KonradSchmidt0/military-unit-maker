@@ -5,16 +5,30 @@ export function setChildEntry(
   childId: string,
   func: (entry: ChildEntry | undefined) => ChildEntry
 ): OrgUnit { 
+  return setChildEntry_verSplit(parent, childId, func, () => func(undefined))
+}
+
+export function setChildEntry_verSplit(
+  parent: OrgUnit,
+  childId: string,
+  funcForFound: (entry: ChildEntry) => ChildEntry,
+  funcForUndef: () => ChildEntry | undefined,
+): OrgUnit {
   const curEntry = GetChildEntry(parent, 0, childId)
 
-  const o = curEntry ?
-    {...parent, children: parent.children.map( (e) => 
-      e.id === childId ? func(e) : e
-    )} 
-    :
-    {...parent, children: [...parent.children, func(undefined)]}
+  if (curEntry) {
+    return {
+      ...parent,
+      children: parent.children.map((e) =>
+        e.id === childId ? funcForFound(e) : e
+      ),
+    }
+  }
 
-  return o
+  const newEntry = funcForUndef()
+  if (!newEntry) return parent
+
+  return { ...parent, children: [...parent.children, newEntry] }
 }
 
 export function setChildCount(
@@ -22,8 +36,14 @@ export function setChildCount(
   childId: string,
   newCount: number
 ): OrgUnit {
-  return setChildEntry(parent, childId, 
-    (e) => ({...e, id: childId, count: Math.max(newCount, 0), entryUuid: e ? e.entryUuid : crypto.randomUUID()})
+  return setChildEntry_verSplit(parent, childId, 
+    (e) => ({...e, count: Math.max(newCount, 0)}),
+    () => {
+      console.warn(`Warning! Trying to setCount to entry that doesn't exist!`)
+      console.log(childId)
+      console.log(parent)
+      return undefined
+    }
   )
 }
 
@@ -32,8 +52,14 @@ export function setChildEntryId(
   oldId: string,
   newId: string
 ): OrgUnit {
-  return setChildEntry(parent, oldId, 
-    (e) => ({...e, id: newId, count: e ? e.count : 0, entryUuid: e ? e.entryUuid : crypto.randomUUID()})
+  return setChildEntry_verSplit(parent, oldId, 
+    (e) => ({...e, id: newId}),
+    () => {
+      console.warn(`Warning! Trying to setId to entry that doesn't exist!`)
+      console.log(oldId)
+      console.log(parent)
+      return undefined
+    },
   )
 }
 
@@ -42,8 +68,13 @@ export function addChild(
   childId: string,
   count: number = 1
 ): OrgUnit {
-  return setChildEntry(parent, childId, 
-    (e) => ({...e, id: childId, count: e ? Math.max(e.count + count, 0) : count, entryUuid: e ? e.entryUuid : crypto.randomUUID()})
+  return setChildEntry_verSplit(parent, childId, 
+    (e) => (
+      {...e, count: Math.max(e.count + count, 0)})
+    ,
+    () => (
+      {id: childId, count: count, insideIndexs2ComplexNames: [], entryUuid: crypto.randomUUID()})
+    ,
   )
 }
 

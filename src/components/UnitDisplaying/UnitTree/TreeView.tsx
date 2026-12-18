@@ -122,7 +122,8 @@ function TreeView(p : TreeViewProps) {
               path={[...p.path, entry.flatIndex]}
               leftDisplayDepth={p.leftDisplayDepth - 1}
               key={unitId + p.path + i}
-              stack={stacking ? entry.count : 1} dp={getDP(p.path, entry.flatIndex, stacking ? entry.count : 1)}
+              stack={stacking ? entry.count : 1} 
+              dp={getDP(p.path, entry.flatIndex, stacking ? entry.count : 1)}
               parentClassification={classification}
             />
           ))}

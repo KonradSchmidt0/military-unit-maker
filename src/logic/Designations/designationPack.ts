@@ -118,3 +118,10 @@ export function getMergedDPFromChildren(
 
   return mergeDesignationPacks(a)
 }
+
+export function getRootsDP(staffNames: StaffText[], staffComments: StaffText[]) {
+  const comment = staffComments.find(e => IsStaffTextCoordEqual(e.coord, "Root"))?.comment
+  const staffName = staffNames.find(e => IsStaffTextCoordEqual(e.coord, "Root"))?.comment
+
+  return {name: staffName, staffComment: comment}
+}

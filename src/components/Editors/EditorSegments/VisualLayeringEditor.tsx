@@ -73,7 +73,7 @@ export function VisualLayeringEditor() {
             <div key={index} className="editor-segment-row">
               <img src={layerSrc} className="editor-element !p-0 !bg-defaultUnitIcon w-14 aspect-[243/166]"
                   onClick={(e) => setDropdown_onChosen((n: string) => updateLayer(index, n), {top: e.clientY + 10, left: e.clientX})}
-                  alt={"Visual layer with file name of: " + layerSrc}
+                  alt={layerSrc}
                   onMouseEnter={() => {callSimpleI("Changes this layer to other icon")}}
                   onMouseLeave={callOff}
               ></img>

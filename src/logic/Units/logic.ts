@@ -13,7 +13,7 @@ export interface InsideIndex2ComplexName {
 export interface ChildEntry {
   id: string
   count: number
-  insideIndexs2ComplexNames?: InsideIndex2ComplexName[]
+  insideIndexs2ComplexNames: InsideIndex2ComplexName[]
   entryUuid: string
 }
 export interface ChildMod {

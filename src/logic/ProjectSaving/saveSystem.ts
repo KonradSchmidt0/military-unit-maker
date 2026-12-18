@@ -2,11 +2,13 @@ import { ColorMap, defaultColorMap, useColorPalletStore } from "../../hooks/useC
 import { EquipGroup, useEquipGroupingStore } from "../../hooks/useEquipGroupingStore";
 import { usePaletStore } from "../../hooks/usePaletStore";
 import { Phase, usePhaseStore } from "../../hooks/usePhaseStore";
-import { StaffText, useStaffTextStore } from "../../hooks/useStaffTextStore";
+import { Path2StaffTextCoord, StaffText, useStaffTextStore } from "../../hooks/useStaffTextStore";
 import { UnitMap, useUnitStore } from "../../hooks/useUnitStore";
+import { getComplexChildListFromEntries } from "../Units/childGetting";
+import { ChildEntry, Unit } from "../Units/logic";
 
 // saveSystemVersion can help with future migrations
-export const SAVE_SYSTEM_VERSION = 10;
+export const SAVE_SYSTEM_VERSION = 11;
 
 interface SaveFile {
   version: number;
@@ -62,7 +64,7 @@ export function loadSaveFile(
   jsonString: string,
 ) {
   try {
-    const json = JSON.parse(jsonString) as SaveFile;
+    const json = JSON.parse(jsonString);
 
     if (typeof json.version !== "number") {
       alert("Invalid save file: Missing version");
@@ -78,9 +80,23 @@ export function loadSaveFile(
       );
     }
 
+    if (json.version <= 9) {
+      unitMap = UnitMapVersionMapping(
+        unitMap,
+        (oldEntry) => (Pre10UnitConversion(oldEntry))
+      )
+
+      unitMap = UnitMapMap(
+        unitMap,
+        (entry) => ({...entry, echelonLevel: entry.echelonLevel + 1})
+      )
+    }
+    
+    const st = HandleStaffTexts(json.staffNames, json.staffComments, json.version, unitMap, json.rootUnitId)
+
     usePaletStore.setState({unitPalet: json.unitPalet})
     useUnitStore.setState({unitMap: unitMap, trueRootId: json.rootUnitId})
-    useStaffTextStore.setState({staffComments: json.staffComments ?? [], staffNames: json.staffNames ?? []})
+    useStaffTextStore.setState({staffComments: st.staffComments, staffNames: st.staffNames})
     useEquipGroupingStore.setState({groups: json.equipGroups ?? []})
     useColorPalletStore.setState({colorMap: json.colorMap ?? defaultColorMap})
     usePhaseStore.setState({allPhases: json.allPhases ?? [{name: "Organic", uuid: crypto.randomUUID()}]})
@@ -120,4 +136,87 @@ function swapLayerSubstrings(unitMap: UnitMap, a: string, b: string): UnitMap {
   }
 
   return updatedMap;
+}
+
+function UnitMapVersionMapping(unitMap: UnitMap, transform: (entry: any) => Unit) {
+  const updatedMap: UnitMap = {};
+
+  for (const [unitId, unit] of Object.entries(unitMap)) {
+    updatedMap[unitId] = transform(unit)
+  }
+
+  return updatedMap;
+}
+
+function UnitMapMap(unitMap: UnitMap, transform: (entry: Unit) => Unit) {
+  const updatedMap: UnitMap = {};
+
+  for (const [unitId, unit] of Object.entries(unitMap)) {
+    updatedMap[unitId] = transform(unit)
+  }
+
+  return updatedMap;
+}
+
+// TODO: Refactor
+function Pre10UnitConversion(oldEntry: any) {
+  if (oldEntry.type === "raw")
+    return { ...oldEntry, phase2TFSymbol: {} }
+
+  const childrenAsDic: Record<string, number> = oldEntry.children
+  const childrenAsDicArray = Object.entries(childrenAsDic).map((value) => ({ id: value[0], count: value[1] }))
+
+  let newChildEntries: ChildEntry[] = childrenAsDicArray.map(entry => {
+    return { id: entry.id, count: entry.count, entryUuid: crypto.randomUUID(), insideIndexs2ComplexNames: [] }
+  })
+
+  const complexChildList = getComplexChildListFromEntries(newChildEntries, true)
+  const stringConv = (s: any) => ( typeof s === "string" ? s : "" )
+  function swap<T>(array: T[], search: (entry: T) => boolean, func: (entry: T) => T) {
+    return array.map(entry => ( search(entry) ? func(entry) : entry ))
+  }
+  complexChildList.forEach((complexEntry) => {
+    const i = complexEntry.flatIndex
+
+    const cs = oldEntry.flatCallSigns[i]
+    const desc = oldEntry.flatDescriptions[i]
+
+    if (!cs && !desc)
+      return
+
+    newChildEntries = swap(
+      newChildEntries, 
+      (entry) => entry.id === complexEntry.childId,
+      (entry) => ({ ...entry, 
+        insideIndexs2ComplexNames: [
+          ...entry.insideIndexs2ComplexNames, 
+          { callSign: stringConv(cs), desc: stringConv(desc), index: i - complexEntry.flatIndexOfThisType }
+        ]
+      })
+    )
+  })
+
+  return { ...oldEntry, phase2TFSymbol: {}, children: newChildEntries, childrenMods: [] }
+}
+
+/// !!! unitMap has to be alredy up to date !!!
+function HandleStaffTexts(oldSN: any, oldSC: any, version: number, unitMap: UnitMap, trueRootId: string) {
+  function HandleOne(oldTexts: any) {
+    if (oldTexts === undefined)
+      return []
+
+    if (version > 9)
+      return oldTexts as StaffText[]
+
+    const oldPathTexts: {path: number[], comment: string}[] = oldTexts
+
+    const conve = (entry: {path: number[], comment: string}) => ({
+      comment: entry.comment,
+      coord: Path2StaffTextCoord(entry.path, trueRootId, unitMap, 0)
+    })
+
+    return oldPathTexts.map(entry => conve(entry))
+  }
+
+  return {staffNames: HandleOne(oldSN), staffComments: HandleOne(oldSC)}
 }

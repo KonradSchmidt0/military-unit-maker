@@ -1,20 +1,27 @@
 import { UnitMap } from "../../hooks/useUnitStore";
-import { GetChildren, OrgUnit } from "./logic";
+import { ChildEntry, GetChildren, OrgUnit } from "./logic";
 
 // Complex as in combines both standard child list (id: count) and flat list (flatten array)
 export function getComplexChildList(orgUnit: OrgUnit, shouldFlatten: boolean, phase: number) {
+  const children = GetChildren(orgUnit, phase)
+
+  return getComplexChildListFromEntries(children, shouldFlatten)
+}
+
+// Complex as in combines both standard child list (id: count) and flat list (flatten array)
+export function getComplexChildListFromEntries(children: ChildEntry[], shouldFlatten: boolean) {
   const flatArray: {
     flatIndex: number;
     childId: string;
-    count: any;
+    count: number;
+    flatIndexOfThisType: number
   }[] = [];
-
-  const children = GetChildren(orgUnit, phase)
 
   let flatIndex = 0
   children.forEach((e) => {
+    const flatIndexOfThisType = flatIndex
     for (let i = 0; i < e.count; i++) {
-      flatArray.push({flatIndex: flatIndex, childId: e.id, count: e.count});
+      flatArray.push({flatIndex: flatIndex, childId: e.id, count: e.count, flatIndexOfThisType: flatIndexOfThisType});
       flatIndex++
     }
   });
