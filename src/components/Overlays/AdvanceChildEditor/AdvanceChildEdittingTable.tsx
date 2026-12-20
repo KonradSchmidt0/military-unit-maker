@@ -77,15 +77,17 @@ export default function AdvanceChildEdittingTable(p:props) {
     )
   }
 
-  function child2Row(entry: ChildEntry, i: number, color: `#${string}`, childSignature: SelectionSignature) {
+  // Problem: Depending on a phase pointing to a currently exsiting instance of child might be imposible
+  // Solution: Use only ID, and calculate color separate
+  function child2Row(entry: ChildEntry, i: number, color: `#${string}`, childId: string) {
     return (<>
       <td className="ace-tb">
         <div className="py-3 px-8">
           <UnitClickableIdSwap 
-            parentSignature={p.parentSignature} childSignature={childSignature} 
-            whoSelectOnSelectClick={childSignature}
+            parentSignature={p.parentSignature} childSignature={childId} 
+            whoSelectOnSelectClick={childId}
           >
-            <UnitHoverable signature={childSignature}>
+            <UnitHoverable signature={childId}>
               <UnitDisplay unitId={entry.id} color={color}/>
             </UnitHoverable>
           </UnitClickableIdSwap>
@@ -94,7 +96,7 @@ export default function AdvanceChildEdittingTable(p:props) {
       {allPhases.map((_, phaseIndex) => phase2Td(phaseIndex, entry.id))}
       <td className="ace-tb">
         <div className="py-3 px-2">
-          <RemoveChildButton parentSignature={p.parentSignature} childSignature={childSignature}/>
+          <RemoveChildButton parentSignature={p.parentSignature} childSignature={childId}/>
         </div>
       </td>
     </>)
@@ -119,11 +121,10 @@ export default function AdvanceChildEdittingTable(p:props) {
 
   const bodyRows = p.parent.children.map((entry, i) => {
     const color = GetChildsColor(p.parentSignature, entry.id, trueRootId, unitMap, colorMap, currentPhase)
-    const childSignature = Array.isArray(p.parentSignature) ? [...p.parentSignature, i] : entry.id
 
     return (
     <tr key={entry.id}>
-      {child2Row(entry, i, color, childSignature)}
+      {child2Row(entry, i, color, entry.id)}
     </tr>)
   })
 
