@@ -4,15 +4,24 @@ import { removeEquipmentTypeRecursively_returnUnitMapOverride } from "../../../l
 import { EquipGroup, toggleGroup, useEquipGroupingStore } from "../../../hooks/useEquipGroupingStore";
 import { useHoverStore } from "../../../hooks/useHoverStore";
 import { getGroupedEquipmentTable } from "../../../logic/Items/itemListing";
+import { usePhaseStore } from "../../../hooks/usePhaseStore";
 
 export function EQListAndRemover() {
-  const {unitMap, trueRootId, setUnitMap} = useUnitStore(s => s)
+  const { unitMap, trueRootId, setUnitMap } = useUnitStore(s => s)
   const { groups, setGroups } = useEquipGroupingStore(s => s)
-  const selectedId = processSelect(useUnitInteractionStore(s => s.selectSignature), unitMap, trueRootId) as string
   const { callSimpleI, callOff } = useHoverStore(s => s)
-
-  const equipmentEntries = getGroupedEquipmentTable(selectedId, unitMap, groups)
+  const { currentPhase: phase } = usePhaseStore()
+  const { selectSignature } = useUnitInteractionStore()
+  
+  const selectedId = processSelect(selectSignature, unitMap, trueRootId, phase)
+  if (!selectedId) 
+    return null
+  
   const unit = unitMap[selectedId]
+  if (!unit) 
+    return null
+  
+  const equipmentEntries = getGroupedEquipmentTable(selectedId, unitMap, groups, phase)
 
   const deleteEquipmentTypeFromAllChildren = (eqType: string) => {
     const confirmed = window.confirm(
@@ -21,7 +30,7 @@ export function EQListAndRemover() {
     if (!confirmed) return;
 
     const override = removeEquipmentTypeRecursively_returnUnitMapOverride(
-      unit, selectedId, eqType, unitMap);
+      unit, selectedId, eqType, unitMap, phase);
     setUnitMap({
       ...unitMap,
       ...override,

@@ -1,5 +1,6 @@
 import { useShortcutStore } from "../../../hooks/shortcutStore"
 import { useHoverStore } from "../../../hooks/useHoverStore"
+import { usePhaseStore } from "../../../hooks/usePhaseStore"
 import { useUnitInteractionStore, processSignature } from "../../../hooks/useUnitInteractionsStore"
 import { useUnitStore } from "../../../hooks/useUnitStore"
 import { OrgUnit } from "../../../logic/Units/logic"
@@ -11,7 +12,6 @@ interface ChildRowProps {
   parentSignature: string | number[]
   childSignature: string | number[]
   whoSelectOnSelectClick: string | number[]
-  key: string
   disableShadow?: boolean
   onMoveMade?: (dir: "top" | "bottom") => void
 }
@@ -22,13 +22,14 @@ export function ChildRow(p: ChildRowProps) {
   const { setSelect } = useUnitInteractionStore(s => s)
   const { changeChildCount, moveChildPos } = useUnitStore(s => s)
   const { callSimpleI, callOff } = useHoverStore(s => s)
+  const {currentPhase: phase} = usePhaseStore()
   
-  const childId = processSignature(p.childSignature, unitMap, trueRootId)
+  const childId = processSignature(p.childSignature, unitMap, trueRootId, phase)
   if (!childId) {
     console.warn("Unit (child) with id: " + childId + " processed from signature: " + p.childSignature + " is undefined")
     return null
   }
-  const parentId = processSignature(p.parentSignature, unitMap, trueRootId)
+  const parentId = processSignature(p.parentSignature, unitMap, trueRootId, phase)
   if (!parentId) {
     console.warn("Unit (parent) with id: " + parentId + " processed from signature: " + p.parentSignature + " is undefined")
     return null
@@ -49,8 +50,10 @@ export function ChildRow(p: ChildRowProps) {
     p.onMoveMade(d)
   }
 
+  const key = p.parentSignature.toString() + p.childSignature.toString()
+
   return (
-    <div className="editor-segment-row">
+    <div className="editor-segment-row mt-1" key={key}>
       <button className="btn-emoji !p-0" onClick={() => handleMove("top")}
         onMouseEnter={() => callSimpleI("Moves shown unit to the top of children list")} onMouseLeave={callOff}
         >⬆️</button>
@@ -67,9 +70,9 @@ export function ChildRow(p: ChildRowProps) {
       </div>
 
       <SafeNumberInput 
-        count={parent.children[childId]}
+        count={parent.children.find(e => e.id === childId)?.count ?? 0}
         onCountChange={(n) => { changeChildCount(parentId, childId, n); if (alt) { setSelect(p.whoSelectOnSelectClick) } }} 
-        id={"sni" + p.key}
+        id={"sni" + key}
         hover={"Count of shown unit in parent"}
       />
 

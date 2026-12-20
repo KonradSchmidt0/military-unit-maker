@@ -18,6 +18,22 @@ export default function ChangelogOverlay() {
 
         <h2 className="text-2xl font-bold mb-4">Changelog 📣🛠️</h2>
         <div className="space-y-4 text-sm">
+          
+          <b className='text-base'>Task force and attachemnts (2026 12 20)</b><br/>
+           - Added "Phases". It's like a global variable, based on what phase is currently selected units can modify how many children they have<br/>
+           - Phase editor and selector added to global settings (⚙️)<br/>
+           - Advance children editor (ACE) added. It allows you to pick how many children should parent have based on current phase<br/>
+           - ACE is accesable when selecting parent unit<br/>
+           - Added task force indicator above units echelon icon. It can be tunrned on/off based on current phase<br/>
+           - Added alternative icons for armor and engineers<br/>
+           - Added division HQ, corps support, water and rocket icons<br/>
+           - Names/Description fields now have a hover exp.<br/>
+           - Minor styling changes in visual layering system<br/>
+           - Parent now assigns child instance a name and description based on it being n'th of its type, not just it being n'th child instance<br/>
+           - Fixed bug where creating new project would not reset temporary root<br/>
+          Sorry for long wait. This requiered quite some refactoring, which combined with my horrible experience at uni. I'm better now, so updates should be more common<br/>
+          <br/>
+
           <b className='text-base'>Bug fix (2026 8 20)</b><br/>
            - Icon Dropdown search now works again<br/>
           <br/>

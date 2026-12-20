@@ -1,6 +1,7 @@
 import { useColorPalletStore } from "../../../hooks/useColorPalletStore";
 import { useHoverStore } from "../../../hooks/useHoverStore";
 import { useIconsStore } from "../../../hooks/useIcons";
+import { usePhaseStore } from "../../../hooks/usePhaseStore";
 import { processSelect, useUnitInteractionStore } from "../../../hooks/useUnitInteractionsStore";
 import { useUnitStore } from "../../../hooks/useUnitStore";
 import { GetTrueColor } from "../../../logic/Units/unitColorManaging";
@@ -10,12 +11,14 @@ export function VisualLayeringEditor() {
   const unitMap = useUnitStore(s => s.unitMap)
   const trueRootId = useUnitStore(s => s.trueRootId)
   const unitSignature = useUnitInteractionStore(s => s.selectSignature)
-  const unitId = processSelect(unitSignature, unitMap, trueRootId) as string
-  const unit = unitMap[unitId];
   const updateUnit = useUnitStore((s) => s.updateUnit);
   const { callSimpleI, callOff } = useHoverStore(s => s)
   const { colorMap } = useColorPalletStore()
-
+  const { currentPhase: phase } = usePhaseStore()
+  
+  const unitId = processSelect(unitSignature, unitMap, trueRootId, phase) as string
+  const unit = unitMap[unitId];
+  
   const setDropdown_onChosen = useIconsStore(s => s.callDropDown)
 
   if (!unitSignature) {
@@ -57,10 +60,10 @@ export function VisualLayeringEditor() {
         <h2 className="font-bold text-lg">Visual Layers</h2>
         <button onClick={(e) => setDropdown_onChosen((n:string) => addLayer(n), {top: e.clientY + 10, left: e.clientX})} className="btn-emoji !pr-2.5" onMouseEnter={() => { callSimpleI("Adds new visual layer") }} onMouseLeave={callOff}>➕🗃️</button>
       </div>
-      <div className="flex flex-row gap-2 mb-2 relative">
+      <div className="flex flex-row gap-2 mb-2 mt-3 relative">
         <UnitDisplay 
           unitId={unitId} 
-          color={GetTrueColor(unitSignature, trueRootId, unitMap, colorMap)}
+          color={GetTrueColor(unitSignature, trueRootId, unitMap, colorMap, phase)}
           className="!w-28 translate-y-4"
           onClick={handleClickOnDisp}
           showLeftText={false} showRightText={false}
@@ -70,7 +73,7 @@ export function VisualLayeringEditor() {
             <div key={index} className="editor-segment-row">
               <img src={layerSrc} className="editor-element !p-0 !bg-defaultUnitIcon w-14 aspect-[243/166]"
                   onClick={(e) => setDropdown_onChosen((n: string) => updateLayer(index, n), {top: e.clientY + 10, left: e.clientX})}
-                  alt={"Visual layer with file name of: " + layerSrc}
+                  alt={layerSrc}
                   onMouseEnter={() => {callSimpleI("Changes this layer to other icon")}}
                   onMouseLeave={callOff}
               ></img>

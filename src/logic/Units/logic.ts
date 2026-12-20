@@ -3,7 +3,24 @@ import { SmartColor } from "./unitColorManaging";
 
 export type EquipmentType = string;
 export type EquipmentTable = Record<EquipmentType, number>;
-export type ChildrenList = Record<string, number>
+
+export interface InsideIndex2ComplexName {
+  index: number
+  callSign: string
+  desc: string
+}
+
+export interface ChildEntry {
+  id: string
+  count: number
+  insideIndexs2ComplexNames: InsideIndex2ComplexName[]
+  entryUuid: string
+}
+export interface ChildMod {
+  phase: number
+  childId: string
+  mod: number
+}
 
 export interface RawUnit {
   type: "raw";
@@ -11,6 +28,7 @@ export interface RawUnit {
   smartColor: SmartColor;
   echelonLevel: number;
   layers: string[];
+  phase2TFSymbol: Record<number, boolean>
 
   equipment: EquipmentTable;
 
@@ -23,12 +41,12 @@ export interface OrgUnit {
   smartColor: SmartColor;
   echelonLevel: number;
   layers: string[];
+  phase2TFSymbol: Record<number, boolean>
 
-  children: ChildrenList // First is UnitId, second is count of how many
+  children: ChildEntry[]
+  childrenMods: ChildMod[]
 
   desc?: string;
-  flatCallSigns: Record<number, string>
-  flatDescriptions: Record<number, string>
 }
 
 
@@ -55,6 +73,7 @@ export function createNewRawUnit({
     smartColor,
     echelonLevel,
     equipment: eq,
+    phase2TFSymbol: {}
   };
 }
 
@@ -64,13 +83,13 @@ export function createNewOrgUnit({
   layers = [],
   echelonLevel = 0,
   smartColor = "inheret",
-  children = {},
+  children = [],
 }: {
   name?: string;
   layers?: string[];
   echelonLevel?: number;
   smartColor?: SmartColor;
-  children?: ChildrenList;
+  children?: ChildEntry[];
 } = {}): OrgUnit {
   return {
     type: "org",
@@ -78,33 +97,59 @@ export function createNewOrgUnit({
     layers,
     smartColor,
     echelonLevel,
-    children,
-    flatCallSigns: {},
-    flatDescriptions: {}
+    children: children,
+    childrenMods: [],
+    phase2TFSymbol: {}
   };
 }
 
+export function GetChildren(unit: Unit, phase: number): ChildEntry[] {
+  if (unit.type === "raw")
+    return []
+
+  const getModdedEntry = (childEntry: ChildEntry) => {
+    let childCount = childEntry.count
+    unit.childrenMods
+      .filter((mod) => mod.childId === childEntry.id && mod.phase === phase)
+      .forEach((mod) => childCount += mod.mod)
+
+    return {...childEntry, count: childCount}
+  }
+  
+  return unit.children.map((childEntry) => getModdedEntry(childEntry))
+}
+
+export function GetChildEntry(unit: Unit, phase: number, childId: string) {
+  const children = GetChildren(unit, phase)
+  const o = children.find((entry) => entry.id === childId)
+
+  return o
+}
 
 export function HowManyOfThisTypeInParent(
   parentId: string,
   searchedId: string,
-  unitMap: UnitMap
+  unitMap: UnitMap,
+  phase: number
 ): number {
   const parent = unitMap[parentId]
   if (parent.type === "raw") return 0;
 
   let total = 0
+  const children = GetChildren(parent, phase)
 
-  for (const [childId, count] of Object.entries(parent.children)) {
-    if (childId === searchedId) {
+  children.forEach( (childEntry) => {
+    const {id, count} = childEntry
+
+    if (id === searchedId) {
       total += count;
     }
 
-    const nested = unitMap[childId];
+    const nested = unitMap[id];
     if (nested && nested.type === "org") {
-      total += HowManyOfThisTypeInParent(childId, searchedId, unitMap) * count;
+      total += HowManyOfThisTypeInParent(id, searchedId, unitMap, phase) * count;
     }
-  }
+  } )
 
   return total;
 }

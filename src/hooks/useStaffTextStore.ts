@@ -1,21 +1,50 @@
 import { create } from "zustand";
+import { UnitMap } from "./useUnitStore";
+import { FlatIndex2InsideEntry } from "../logic/Units/childGetting";
+
+export interface StaffTextCoordMinusRoot {
+  parentPath: number[], childId: string, childInnerIndex: number
+}
+
+export type StaffTextCoord = StaffTextCoordMinusRoot | "Root"
+
+export function IsStaffTextCoordEqual(a: StaffTextCoord, b: StaffTextCoord) {
+  if (a === "Root" || b === "Root") {
+    return a === b
+  }
+
+  return (
+    a.parentPath.toString() === b.parentPath.toString() &&
+    a.childId === b.childId &&
+    a.childInnerIndex === b.childInnerIndex
+  )
+}
+
+export function Path2StaffTextCoord(path: number[], rootId: string, unitMap: UnitMap, phase: number): StaffTextCoord {
+  if (path.length === 0)
+    return "Root"
+
+  const parentPath = path.slice(0, -1)
+  const childInsideEntry = FlatIndex2InsideEntry(path, rootId, unitMap, phase)
+  if (!childInsideEntry) return "Root"
+
+  return { parentPath: parentPath, childId: childInsideEntry.childId, childInnerIndex: childInsideEntry.insideIndex }
+}
 
 export interface StaffText {
-  path: number[], comment: string
+  coord: StaffTextCoord, comment: string
 }
 
 interface StaffTextStore {
   staffComments: StaffText[];
   setStaffComments: (n: StaffText[]) => void
-  setStaffComment: (path: number[], comment: string) => void;
-  removeStaffComment: (path: number[]) => void;
-  getStaffComment: (path: number[]) => string;
+  setStaffComment: (coord: StaffTextCoord, comment: string) => void;
+  removeStaffComment: (coord: StaffTextCoord) => void;
 
   staffNames: StaffText[];
   setStaffNames: (n: StaffText[]) => void;
-  setStaffName: (path: number[], name: string) => void;
-  removeStaffName: (path: number[]) => void;
-  getStaffName: (path: number[]) => string;
+  setStaffName: (coord: StaffTextCoord, name: string) => void;
+  removeStaffName: (coord: StaffTextCoord) => void;
 }
 
 export const useStaffTextStore = create<StaffTextStore>((set, get) => ({
@@ -25,42 +54,35 @@ export const useStaffTextStore = create<StaffTextStore>((set, get) => ({
   setStaffComments: (n) =>
     set({staffComments: n}),
 
-  setStaffComment: (path, comment) =>{
+  setStaffComment: (coord, comment) =>{
     set((state) => ({
       staffComments: [
-        ...state.staffComments.filter((entry) => entry.path.toString() !== path.toString()),
-        { path, comment },
+        ...state.staffComments.filter((entry) => !IsStaffTextCoordEqual(entry.coord, coord)),
+        { coord, comment },
       ],
     }))},
 
-  removeStaffComment: (path) =>
+  removeStaffComment: (coord) =>
     set((state) => ({
-      staffComments: state.staffComments.filter((entry) => entry.path.toString() !== path.toString()),
+      staffComments: state.staffComments.filter((entry) => !IsStaffTextCoordEqual(entry.coord, coord)),
     })),
-
-  getStaffComment: (path: number[]) =>
-    get().staffComments.find((entry) => entry.path.toString() === path.toString())?.comment ?? '',
     
 
-  staffNames: [{path: [1], comment: "Test"}],
+  staffNames: [],
 
   setStaffNames: (n) =>
-    set({ staffNames: n }),
+    set({staffNames: n}),
 
-  setStaffName: (path, comment) => {
+  setStaffName: (coord, comment) =>{
     set((state) => ({
       staffNames: [
-        ...state.staffNames.filter((entry) => entry.path.toString() !== path.toString()),
-        { path, comment },
+        ...state.staffNames.filter((entry) => !IsStaffTextCoordEqual(entry.coord, coord)),
+        { coord, comment },
       ],
-    }));
-  },
+    }))},
 
-  removeStaffName: (path) =>
+  removeStaffName: (coord) =>
     set((state) => ({
-      staffNames: state.staffNames.filter((entry) => entry.path.toString() !== path.toString()),
+      staffNames: state.staffNames.filter((entry) => !IsStaffTextCoordEqual(entry.coord, coord)),
     })),
-
-  getStaffName: (path: number[]) =>
-    get().staffNames.find((entry) => entry.path.toString() === path.toString())?.comment ?? ''
 }))

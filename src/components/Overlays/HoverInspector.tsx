@@ -3,14 +3,16 @@ import { useHoverStore } from "../../hooks/useHoverStore";
 import { useEffect, useRef, useState } from "react";
 import { useEquipGroupingStore } from "../../hooks/useEquipGroupingStore";
 import { getGroupedEquipmentTable } from "../../logic/Items/itemListing";
+import { usePhaseStore } from "../../hooks/usePhaseStore";
 
 export function HoverInspector() {
   const unitMap = useUnitStore((s) => s.unitMap);
   const eqGroups = useEquipGroupingStore((s) => s.groups)
-  const { id, pos, simple, setPos } = useHoverStore((s) => s);
+  const { id, pos, simple, setPos } = useHoverStore();
   const [show, setShow] = useState(false);
   const [delayTimer, setDelayTimer] = useState<NodeJS.Timeout | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const { currentPhase: phase } = usePhaseStore()
 
   // Tooltip delay handling
   useEffect(() => {
@@ -72,7 +74,7 @@ export function HoverInspector() {
   return (
     <div
       ref={tooltipRef}
-      className={`editor-box pointer-events-none !max-w-2xl !w-fit !absolute !z-10 dark:!bg-bg !bg-white !border-r-2 rounded-lg ${
+      className={`editor-box pointer-events-none !max-w-2xl !w-fit !absolute !z-50 dark:!bg-bg !bg-white !border-r-2 rounded-lg ${
         show ? " transition-opacity opacity-100 duration-300" : "opacity-0"
       }`}
       style={{ top: pos.top, left: pos.left }}
@@ -82,7 +84,7 @@ export function HoverInspector() {
         {desc && <h2>{desc}</h2>}
         <ul className="grid grid-cols-3 gap-x-2 gap-y-1">
           {id &&
-            getGroupedEquipmentTable(id, unitMap, eqGroups).map(({name, count, type, group}) => {
+            getGroupedEquipmentTable(id, unitMap, eqGroups, phase).map(({name, count, type: _, group}) => {
               const style = group ? {color: group.color} : undefined;
               return (
                 <li 

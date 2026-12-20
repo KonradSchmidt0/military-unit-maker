@@ -4,15 +4,17 @@ b-art.svg,artillery indirect howitzer HE gun
 b-tank.svg,tank armor armored vehicle apc ifv fighting assult gun afv
 b-fixed-wing.svg,aviation fixed wing plane aircraft airship air
 b-rotary.svg,rotary helicopter aviation gunship air
-b-aa.svg,anti air aa air to air
+b-aa.svg,anti air aa air to air defence
 b-air-warning.svg,air warning detection
 b-at.svg,anti tank at air to ground td tank destroyer
-k-at.svg,anti tank at air to ground gun konrad niehorster td tank destroyer
-k-aa-missile.svg,anti air aa air to air missile konrad
-k-at-missile.svg,anti tank at air to ground missile konrad td tank destroyer
+k-at.svg,anti tank at air to ground gun niehorster td tank destroyer
+k-aa-missile.svg,anti air aa air to air missile
+k-at-missile.svg,anti tank at air to ground missile td tank destroyer
+b-bridging.svg,bridging engineers river
 b-cbrn.svg,chemical biological radiological nuclear cbrn recon
 b-combinedarms.svg,combinde arms mix tank infantry
 b-engi.svg,engineers support
+b-engi-alt.svg,engineers support alternative armored
 b-firefighters.svg,firefighting firefighters
 b-flame.svg,flamethrower engineers
 b-gendarmerie.svg,gendarmerie military police
@@ -32,7 +34,10 @@ b-signal.svg,signal communication comms support radio
 b-search-light.svg,search light spotting aa air detection
 b-sniper.svg,sniper sharp shooters sharpshooters
 b-supply.svg,supply logistics support storage
+b-tank-alt.svg,tank armor armored vehicle apc ifv fighting assult gun afv alt
 b-food.svg,supply logistics support food yummy kitchen
+b-water.svg,supply logistics support water doctrinal
+b-water-alt.svg,supply logistics support water alt
 b-armored.svg,armor armored vehicle apc ifv fighting protected
 b-air-assault.svg, air assault
 b-air-assault-alt.svg, air assault alt
@@ -46,6 +51,7 @@ b-motorized.svg,motorized truck transport
 b-unmanned.svg,unmanned drone uav robot autonomus
 b-robotic.svg,unmanned drone robot usv autonomus
 b-robot-alt.svg,unmanned drone robot usv autonomus alternative
+b-rocket.svg,rocket missile artillery mlrs
 b-amph.svg,amphibious sea water marine naval
 b-amph-alt.svg,amphibious sea water marine naval alternative
 b-horse.svg,horse cavalery animal mounted hussars
@@ -63,14 +69,17 @@ b-heavy.svg,heavy niehorster
 k-super-heavy.svg,super heavy niehorster
 b-mountain.svg,mountain alpine
 b-hq-ooo.svg,headquarters hq command leader platoon ooo
-b-hq-I.svg,headquarters hq command leader company I
+b-hq-I.svg,headquarters hq command leader company I coy
 b-hq-II.svg,headquarters hq command leader battalion II
 b-hq-III.svg,headquarters hq command leader regiment III
 b-hq-x.svg,headquarters hq command leader brigade X
-b-supports-I.svg,supports auxiliary company I
+b-hq-xx.svg,headquarters hq command leader division XX
+b-hq-xxx.svg,headquarters hq command leader corps XXX
+b-supports-I.svg,supports auxiliary company I coy
 b-supports-II.svg,supports auxiliary battalion II
 b-supports-III.svg,supports auxiliary regiment III
 b-supports-x.svg,supports auxiliary brigade X
+b-supports-xx.svg,supports auxiliary division XX
 k-gun.svg,gun HE direct fire support fire assult konrad niehorster weapon
 k-gun-alt.svg,gun HE direct fire support fire assult alternative konrad niehorster weapon
 c-inf.png, infantry rifle foot artistic

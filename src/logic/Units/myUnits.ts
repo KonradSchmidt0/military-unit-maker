@@ -3,7 +3,7 @@ import { RawUnit, OrgUnit } from "./logic";
 import { defaultUnitColor } from "./unitColorManaging";
 
 const infVisual = [`${process.env.PUBLIC_URL}/icons/b-inf.svg`]
-const mgVisual = [`${process.env.PUBLIC_URL}/icons/b-inf.svg`, `${process.env.PUBLIC_URL}/icons/b-gun.svg`]
+const mgVisual = [`${process.env.PUBLIC_URL}/icons/b-gun.svg`, `${process.env.PUBLIC_URL}/icons/b-inf.svg`]
 const infHqVisual = [`${process.env.PUBLIC_URL}/icons/b-inf.svg`, `${process.env.PUBLIC_URL}/icons/b-hq.svg`]
 
 // In the future, it would be nice to have an option to load a json as only subunit, not a whole project
@@ -14,7 +14,8 @@ export function GenerateInitialUnits() {
     name: "Riffle",
     smartColor: "inheret",
     layers: infVisual,
-    echelonLevel: 0,
+    echelonLevel: 1,
+    phase2TFSymbol: {},
     equipment: { "Warrior": 2, "Rifle": 2 }
   }
   const rifle_e_id = crypto.randomUUID()
@@ -24,10 +25,10 @@ export function GenerateInitialUnits() {
     name: "Rif. Squad",
     smartColor: "inheret",
     layers: infVisual,
-    echelonLevel: 1,
-    children: {[rifle_e_id]: 2},
-    flatCallSigns: {},
-    flatDescriptions: {}
+    echelonLevel: 2,
+    phase2TFSymbol: {},
+    children: [{id: rifle_e_id, count: 2, insideIndexs2ComplexNames: [], entryUuid: crypto.randomUUID()}],
+    childrenMods: [],
   }
   const rifle_o_id = crypto.randomUUID()
   
@@ -36,7 +37,8 @@ export function GenerateInitialUnits() {
     name: "MG Squad",
     smartColor: defaultUnitColor,
     layers: mgVisual,
-    echelonLevel: 1,
+    echelonLevel: 2,
+    phase2TFSymbol: {},
     equipment: { "Warrior": 4, "MG": 2, "Rifle": 2}
   }
   const mg_o_id = crypto.randomUUID()
@@ -46,7 +48,8 @@ export function GenerateInitialUnits() {
     name: "Section Leader",
     smartColor: "inheret",
     layers: infHqVisual,
-    echelonLevel: 0,
+    echelonLevel: 1,
+    phase2TFSymbol: {},
     equipment: { "Warrior": 2, "Rifle": 2, "Radio": 1 },
     desc: "Commander + Radio Man"
   }
@@ -57,26 +60,25 @@ export function GenerateInitialUnits() {
     name: "Inf Section",
     smartColor: defaultUnitColor,
     layers: infVisual,
-    echelonLevel: 2,
-    children: {
-      [leadWithRadio_e_id]: 1,
-      [rifle_o_id]: 2,
-      [mg_o_id]: 1,
-      [rifle_e_id]: 1,
-    },
+    echelonLevel: 3,
+    phase2TFSymbol: {},
+    children: [
+      {id: leadWithRadio_e_id, count: 1, entryUuid: crypto.randomUUID(), insideIndexs2ComplexNames: [
+        { index: 0, callSign: "H", desc: "" }
+      ]},
+      {id: rifle_o_id, count: 2, entryUuid: crypto.randomUUID(), insideIndexs2ComplexNames: [
+        { index: 0, callSign: "a", desc: "1st maneuver element" },
+        { index: 1, callSign: "b", desc: "2nd maneuver element" },
+      ]},
+      {id: mg_o_id, count: 1, entryUuid: crypto.randomUUID(), insideIndexs2ComplexNames: [
+        { index: 0, callSign: "c", desc: "fire support element" }
+      ]},
+      {id: rifle_e_id, count: 1, entryUuid: crypto.randomUUID(), insideIndexs2ComplexNames: [
+        { index: 0, callSign: "z", desc: "reserve / runners" }
+      ]},
+    ],
+    childrenMods: [],
     desc: "16 + 1R",
-    flatCallSigns: {
-      0: "H",
-      1: "a",
-      2: "b",
-      3: "c",
-      4: "z",
-    },
-    flatDescriptions: {
-      1: "1st maneuver element",
-      2: "2nd maneuver element",
-      4: "reserve / runners",
-    }
   }
   const infatry_oo_id = crypto.randomUUID()
   

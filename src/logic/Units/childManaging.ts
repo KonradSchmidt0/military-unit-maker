@@ -1,54 +1,35 @@
 import { UnitMap } from "../../hooks/useUnitStore";
-import { OrgUnit, ChildrenList, EquipmentType, Unit } from "./logic";
+import { ChildEntry, EquipmentType, GetChildEntry, GetChildren, OrgUnit, Unit } from "./logic";
 
-export function addChild(
+export function setChildEntry(
   parent: OrgUnit,
   childId: string,
-  count: number = 1
-): OrgUnit {
-  const curCount = parent.children[childId]
-
-  // When i do { newId: 1 } it reads new id as a freaking string of value "newId"
-  let aaa: ChildrenList = {}
-  aaa[childId] = curCount ? curCount + count : count
-  return {
-    ...parent,
-    children: {...parent.children, ...aaa}
-  };
+  func: (entry: ChildEntry | undefined) => ChildEntry
+): OrgUnit { 
+  return setChildEntry_verSplit(parent, childId, func, () => func(undefined))
 }
 
-export function removeChild(
+export function setChildEntry_verSplit(
   parent: OrgUnit,
   childId: string,
-  count: number = 1
+  funcForFound: (entry: ChildEntry) => ChildEntry,
+  funcForUndef: () => ChildEntry | undefined,
 ): OrgUnit {
-  const curCount = parent.children[childId]
+  const curEntry = GetChildEntry(parent, 0, childId)
 
-  if (!curCount) return parent; // no child to remove
-
-  if (curCount <= count) {
-    return removeAllOfAChild(parent, childId)
-  } else {
-    // When i do { newId: 1 } it reads new id as a freaking string of value "newId"
-    let aaa: ChildrenList = {}
-    aaa[childId] =  curCount - count
-
+  if (curEntry) {
     return {
       ...parent,
-      children: {...parent.children, ...aaa}
-    };
+      children: parent.children.map((e) =>
+        e.id === childId ? funcForFound(e) : e
+      ),
+    }
   }
-}
 
-export function removeAllOfAChild(
-  parent: OrgUnit,
-  childId: string,
-): OrgUnit {
-  const { [childId]: _, ...rest } = parent.children;
-  return {
-    ...parent,
-    children: rest
-  };
+  const newEntry = funcForUndef()
+  if (!newEntry) return parent
+
+  return { ...parent, children: [...parent.children, newEntry] }
 }
 
 export function setChildCount(
@@ -56,36 +37,61 @@ export function setChildCount(
   childId: string,
   newCount: number
 ): OrgUnit {
-  const curCount = parent.children[childId]
-
-  if (!curCount) return parent; // no child to edit
-
-  if (newCount === 0) {
-    return removeAllOfAChild(parent, childId)
-  } else {
-    // When i do { newId: 1 } it reads new id as a freaking string of value "newId"
-    let aaa: ChildrenList = {}
-    aaa[childId] = newCount
-    return {
-      ...parent,
-      children: {...parent.children, ...aaa}
-    };
-  }
+  return setChildEntry_verSplit(parent, childId, 
+    (e) => ({...e, count: Math.max(newCount, 0)}),
+    () => {
+      console.warn(`Warning! Trying to setCount to entry that doesn't exist!`)
+      console.log(childId)
+      console.log(parent)
+      return undefined
+    }
+  )
 }
 
-export function setChildId(
+export function setChildEntryId(
   parent: OrgUnit,
   oldId: string,
   newId: string
 ): OrgUnit {
-  const oldIdCount = parent.children[oldId]
-  if (!oldIdCount)
-    return parent
+  return setChildEntry_verSplit(parent, oldId, 
+    (e) => ({...e, id: newId}),
+    () => {
+      console.warn(`Warning! Trying to setId to entry that doesn't exist!`)
+      console.log(oldId)
+      console.log(parent)
+      return undefined
+    },
+  )
+}
 
-  let updatedChildren = parent.children
-  delete updatedChildren[oldId]
-  updatedChildren[newId] = oldIdCount
-  return { ...parent, children: updatedChildren }
+export function addChild(
+  parent: OrgUnit,
+  childId: string,
+  count: number = 1
+): OrgUnit {
+  return setChildEntry_verSplit(parent, childId, 
+    (e) => (
+      {...e, count: Math.max(e.count + count, 0)})
+    ,
+    () => (
+      {id: childId, count: count, insideIndexs2ComplexNames: [], entryUuid: crypto.randomUUID()})
+    ,
+  )
+}
+
+export function subtractChild(
+  parent: OrgUnit,
+  childId: string,
+  count: number = 1
+): OrgUnit {
+  return addChild(parent, childId, -count)
+}
+
+export function removeChildEntry(
+  parent: OrgUnit,
+  childId: string,
+): OrgUnit {
+  return {...parent, children: parent.children.filter((e) => e.id !== childId)}
 }
 
 export function moveChild(
@@ -93,107 +99,38 @@ export function moveChild(
   childId: string,
   destination: "top" | "bottom"
 ): OrgUnit {
-  const exist = parent.children[childId]
-  if (!exist) {
+  const childEntry = parent.children.find((e) => (e.id === childId))
+  if (!childEntry) {
     return parent
   }
 
-  let newChildren = {}
-  if (destination === "top")
-    newChildren = { [childId]: exist, ...parent.children }
-  else {
-    const { [childId]: myCount, ...rest } = parent.children;
-    newChildren = {...rest, [childId]: exist}
-  }
-
+  const childrenMinusTheChild = parent.children.filter((e) => e.id !== childId)
+  const newChildren = destination === "bottom" ?
+    childrenMinusTheChild.concat(childEntry) :
+    [childEntry].concat(childrenMinusTheChild)
+    
   return {...parent, children: newChildren}
 }
-
-
-// "Flat" as in flatten the children
-// Example: Parent has children: 1 HQ, 3 Infantry, 1 Artillery. Flattening it gives us array: [HQ, inf, inf, inf, art]
-export function GetFlatIds(children: ChildrenList) {
-  const o: string[] = [];
-
-  for (const [childTypeId, count] of Object.entries(children)) {
-    for (let i = 0; i < count; i++) {
-      o.push(childTypeId);
-    }
-  }
-
-  return o;
-}
-
-export function GetIdFromFlatIndex(children: ChildrenList, index: number) : string | undefined {
-  return GetFlatIds(children)[index]
-}
-
-export function GetFlatIndexFromId(children: ChildrenList, id: string) {
-  let o = 0;
-
-  for (const [childId, count] of Object.entries(children)) {
-    if (childId === id) {
-      return o
-    }
-    o += count
-  }
-
-  return o;
-}
-
-export function GetChildIdFromPath(rootId: string, path: number[], unitMap: UnitMap): string | undefined {
-  if (path.length === 0) {
-    return rootId
-  }
-  const parent = unitMap[rootId]
-  if (parent.type !== "org") {
-    return undefined
-  }
-  const nextId = GetIdFromFlatIndex(parent.children, path[0])
-  if (!nextId) {
-    return undefined
-  }
-  if (path.length === 1) {
-    return nextId
-  }
-  const np = path.slice(1)
-  return GetChildIdFromPath(nextId, np, unitMap)
-}
-
-// Complex as in combines both standard child list (id: count) and flat list (flatten array)
-export function getComplexChildList(u: OrgUnit, shouldFlatten: boolean) {
-    const flat = GetFlatIds(u.children).map((cid, i) => ({flatIndex: i, childId: cid, count: u.children[cid]}));
-  
-    if (shouldFlatten) {
-      return flat;
-    }
-  
-    const seen = new Set();
-    const filtered = flat.filter(entry => {
-      if (seen.has(entry.childId)) return false;
-      seen.add(entry.childId);
-      return true;
-    });
-    return filtered
-  }
 
 export function removeEquipmentTypeRecursively_returnUnitMapOverride(
   rootUnitFromWhichChildrenRemove: Unit,
   rootUnitFromWhichChildrenRemoveId: string,
   equipmentTypeToRemove: EquipmentType,
-  unitMap: UnitMap
+  unitMap: UnitMap,
+  phase: number
 ): UnitMap {
-  function recurFunc(unit: Unit, id: string) {
-    if (unit.type === "raw") {
-      const newEquipment = { ...unit.equipment };
-      delete newEquipment[equipmentTypeToRemove];
-      return { [id]: {...unit, equipment: newEquipment } };
+  function recurFunc(recurUnit: Unit, id: string) {
+    if (recurUnit.type === "raw") {
+      const newEquipmentList = { ...recurUnit.equipment };
+      delete newEquipmentList[equipmentTypeToRemove];
+      return { [id]: {...recurUnit, equipment: newEquipmentList } };
     }
   
     // If it's an OrgUnit, recursively process its children
     let o: UnitMap = {};
+    const childEntries = GetChildren(recurUnit, phase)
   
-    for (const [childId, _] of Object.entries(unit.children)) {
+    for (const {id: childId} of childEntries) {
       const childUnit = unitMap[childId]
       const updatedChildEntry = recurFunc(childUnit, childId)
       o = {...o, ...updatedChildEntry}
