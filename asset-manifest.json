@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/military-unit-maker/static/css/main.f2353d53.css",
-    "main.js": "/military-unit-maker/static/js/main.ca15da33.js",
+    "main.css": "/military-unit-maker/static/css/main.882fff20.css",
+    "main.js": "/military-unit-maker/static/js/main.491a937e.js",
     "index.html": "/military-unit-maker/index.html",
-    "main.f2353d53.css.map": "/military-unit-maker/static/css/main.f2353d53.css.map",
-    "main.ca15da33.js.map": "/military-unit-maker/static/js/main.ca15da33.js.map"
+    "main.882fff20.css.map": "/military-unit-maker/static/css/main.882fff20.css.map",
+    "main.491a937e.js.map": "/military-unit-maker/static/js/main.491a937e.js.map"
   },
   "entrypoints": [
-    "static/css/main.f2353d53.css",
-    "static/js/main.ca15da33.js"
+    "static/css/main.882fff20.css",
+    "static/js/main.491a937e.js"
   ]
 }

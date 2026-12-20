@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   data-bbox="0 0 81 55.33"
+   viewBox="0 0 81 55.33"
+   data-type="shape"
+   version="1.1"
+   id="svg2"
+   sodipodi:docname="b-water.svg"
+   inkscape:version="1.4 (86a8ad7, 2024-10-11)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <sodipodi:namedview
+     id="namedview2"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="13.970721"
+     inkscape:cx="40.5133"
+     inkscape:cy="9.6272772"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g6013" />
+  <g
+     id="g6013"
+     transform="translate(-2743.6,-2735.1)">
+			
+			<g
+   id="g6012">
+				<path
+   class="st4"
+   d="m 2766.7,2759.8 h 23 c 6.6,0 11.9,5.3 11.9,11.9 v 0"
+   id="path6011"
+   style="fill:none;stroke:#000000;stroke-width:2;stroke-miterlimit:10" />
+
+				<line
+   class="st4"
+   x1="2786.7"
+   y1="2759.8"
+   x2="2786.7"
+   y2="2753.8999"
+   id="line6011"
+   style="fill:none;stroke:#000000;stroke-width:2;stroke-miterlimit:10" />
+
+				<line
+   class="st4"
+   x1="2781.7"
+   y1="2754.5"
+   x2="2791.7"
+   y2="2754.5"
+   id="line6012"
+   style="fill:none;stroke:#000000;stroke-width:2;stroke-miterlimit:10" />
+
+			</g>
+
+		<path
+   d="m 2821.6,2738.1 v 49.3 h -75 v -49.3 h 75 m 3,-3 h -3 -75 -3 v 3 49.3 3 h 3 75 3 v -3 -49.3 z"
+   id="path6004"
+   style="display:inline"
+   sodipodi:nodetypes="cccccccccccccccccc" />
+</g>
+</svg>
